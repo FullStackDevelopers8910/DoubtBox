@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DoubtBox - Shared Doubt Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h1, h2 {
+      text-align: center;
+    }
+    .input-field, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      background-color: #0077cc;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background-color: #005fa3;
+    }
+    .doubt {
+      background: #f9f9f9;
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .doubt-title {
+      font-weight: bold;
+      font-size: 18px;
+    }
+    .answer {
+      margin-top: 10px;
+      padding: 10px;
+      background: #e6f2ff;
+      border-left: 4px solid #0077cc;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>📚 DoubtBox</h1>
+    <p>Track and share daily doubts in real-time using Firebase!</p>
+
+    <input type="text" id="subject" placeholder="Subject" class="input-field" />
+    <input type="text" id="title" placeholder="Doubt Title" class="input-field" />
+    <textarea id="description" placeholder="Description (optional)" class="input-field"></textarea>
+    <button onclick="addDoubt()" class="btn">➕ Add Doubt</button>
+
+    <h2>All Doubts:</h2>
+    <div id="doubtList"></div>
+  </div>
+
+  <!-- Firebase Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-database-compat.js"></script>
+
+  <script>
+    // 🔥 Your actual Firebase config with Realtime Database
+    const firebaseConfig = {
+      apiKey: "AIzaSyDm_mymSyODM6s_fp_iY9dAQXiLq1KfOGg",
+      authDomain: "dailydoubttracker.firebaseapp.com",
+      databaseURL: "https://dailydoubttracker-default-rtdb.firebaseio.com",
+      projectId: "dailydoubttracker",
+      storageBucket: "dailydoubttracker.appspot.com",
+      messagingSenderId: "862327474271",
+      appId: "1:862327474271:web:c46a4f8c3620080d4133ea"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Add doubt to Firebase
+    function addDoubt() {
+      const subject = document.getElementById("subject").value.trim();
+      const title = document.getElementById("title").value.trim();
+      const description = document.getElementById("description").value.trim();
+
+      if (!subject || !title) {
+        alert("Please enter subject and title!");
+        return;
+      }
+
+      const doubt = {
+        subject,
+        title,
+        description
+      };
+
+      db.ref("doubts").push(doubt); // Save to Firebase
+
+      document.getElementById("subject").value = "";
+      document.getElementById("title").value = "";
+      document.getElementById("description").value = "";
+    }
+
+    // Display all doubts from Firebase
+    function renderDoubts() {
+      db.ref("doubts").on("value", snapshot => {
+        const data = snapshot.val();
+        const doubtList = document.getElementById("doubtList");
+        doubtList.innerHTML = "";
+
+        if (!data) {
+          doubtList.innerHTML = "<p>No doubts posted yet.</p>";
+          return;
+        }
+
+        const entries = Object.entries(data).reverse();
+        entries.forEach(([id, doubt]) => {
+          const div = document.createElement("div");
+          div.className = "doubt";
+          div.innerHTML = `
+            <div class="doubt-title">${doubt.title}</div>
+            <div><strong>Subject:</strong> ${doubt.subject}</div>
+            ${doubt.description ? `<div><strong>Description:</strong> ${doubt.description}</div>` : ""}
+          `;
+          doubtList.appendChild(div);
+        });
+      });
+    }
+
+    // Load doubts on page load
+    window.onload = renderDoubts;
+  </script>
+</body>
+</html>
